@@ -1,0 +1,117 @@
+# ================================================================
+# 02-mysql-statefulset.yaml — On-Premises MySQL (StatefulSet)
+# Used when you host your own MySQL rather than a managed DB
+# ================================================================
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: hotel-prod
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard      # Use your node's storage class
+  resources:
+    requests:
+      storage: 50Gi               # Adjust for your hotel data volume
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hotel-mysql
+  namespace: hotel-prod
+  labels:
+    app: hotel-mysql
+spec:
+  serviceName: hotel-mysql-svc
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hotel-mysql
+  template:
+    metadata:
+      labels:
+        app: hotel-mysql
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: DB_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              value: hotel_db
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: DB_USERNAME
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: hotel-secrets
+                  key: DB_PASSWORD
+          args:
+            - --default-authentication-plugin=mysql_native_password
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
+            - --max_connections=200
+            - --innodb_buffer_pool_size=512M
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD}"
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - "mysql -h localhost -u ${MYSQL_USER} -p${MYSQL_PASSWORD} -e 'SELECT 1'"
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 5
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: mysql-pvc
+
+---
+# ── MySQL ClusterIP Service ───────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-mysql-svc
+  namespace: hotel-prod
+  labels:
+    app: hotel-mysql
+spec:
+  selector:
+    app: hotel-mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+  type: ClusterIP       # Internal only — backend connects to this

@@ -1,0 +1,113 @@
+# ================================================================
+# 04-frontend.yaml — React Frontend Deployment + Service
+# ================================================================
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hotel-frontend
+  namespace: hotel-prod
+  labels:
+    app: hotel-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hotel-frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: hotel-frontend
+    spec:
+      containers:
+        - name: hotel-frontend
+          image: your-registry/hotel-frontend:1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu:    "100m"
+            limits:
+              memory: "256Mi"
+              cpu:    "200m"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 15
+            periodSeconds:       30
+            failureThreshold:    3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds:       10
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hotel-frontend-svc
+  namespace: hotel-prod
+  labels:
+    app: hotel-frontend
+spec:
+  selector:
+    app: hotel-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+  type: ClusterIP
+
+---
+# ================================================================
+# 05-ingress.yaml — Nginx Ingress with TLS (on-prem cluster)
+# Prerequisites:
+#   kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.9.4/deploy/static/provider/baremetal/deploy.yaml
+# ================================================================
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hotel-ingress
+  namespace: hotel-prod
+  annotations:
+    kubernetes.io/ingress.class:                     nginx
+    nginx.ingress.kubernetes.io/proxy-body-size:     10m
+    nginx.ingress.kubernetes.io/proxy-read-timeout:  "60"
+    nginx.ingress.kubernetes.io/enable-cors:         "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin:   "https://hotel.yourdomain.com"
+    # For on-prem TLS — supply your own cert as a Secret
+    # Or use cert-manager with internal CA
+spec:
+  tls:
+    - hosts:
+        - hotel.yourdomain.com
+      secretName: hotel-tls-cert           # kubectl create secret tls hotel-tls-cert --cert=tls.crt --key=tls.key -n hotel-prod
+  rules:
+    - host: hotel.yourdomain.com
+      http:
+        paths:
+          - path: /api/
+            pathType: Prefix
+            backend:
+              service:
+                name: hotel-backend-svc
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hotel-frontend-svc
+                port:
+                  number: 80

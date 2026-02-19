@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hotel-prod
+  labels:
+    app: hotel-management
+    environment: production
