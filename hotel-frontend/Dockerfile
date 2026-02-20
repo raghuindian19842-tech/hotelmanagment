@@ -4,8 +4,8 @@
 FROM node:18-alpine AS build
 WORKDIR /app
 
-COPY package.json package-lock.json* ./
-RUN npm ci --silent
+COPY package*.json ./
+RUN npm install --legacy-peer-deps
 
 COPY . .
 ARG REACT_APP_API_URL=/api/v1

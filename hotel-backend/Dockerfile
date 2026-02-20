@@ -28,7 +28,7 @@ RUN chown hotelapp:hotelapp app.jar
 USER hotelapp
 
 # Health check using Spring Actuator
-HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=5 \
   CMD wget -qO- http://localhost:8080/api/v1/actuator/health || exit 1
 
 EXPOSE 8080
