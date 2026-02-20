@@ -26,20 +26,4 @@ public class InvoiceResponse {
     private List<PaymentSummary> payments;
 }
 
-@Data @Builder
-public class PaymentSummary {
-    private Long paymentId;
-    private BigDecimal amount;
-    private String method;
-    private String transactionRef;
-    private LocalDateTime paidAt;
-}
 
-@Data
-public class PaymentRequest {
-    @NotNull @DecimalMin("0.01")
-    private BigDecimal amount;
-    @NotNull
-    private Payment.PaymentMethod method;
-    private String transactionRef;
-}
