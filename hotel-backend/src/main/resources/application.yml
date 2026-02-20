@@ -4,7 +4,7 @@ spring:
     name: hotel-management
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate:
@@ -61,7 +61,7 @@ spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://hotel-db:3306/hotel_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     username: ${SPRING_DATASOURCE_USERNAME:hoteluser}
-    password: ${SPRING_DATASOURCE_PASSWORD:hotelpass}
+    password: ${SPRING_DATASOURCE_PASSWORD:hotelpass123}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
       maximum-pool-size: 10

@@ -1,5 +1,3 @@
-version: '3.9'
-
 # ================================================================
 # OHMS — Docker Compose DEV (On-Premises MySQL)
 # Usage: docker compose -f docker-compose.dev.yml up --build
@@ -46,7 +44,7 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILE:                 dev
-      SPRING_DATASOURCE_URL:          jdbc:mysql://hotel-db:3306/hotel_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      SPRING_DATASOURCE_URL:          jdbc:mysql://hotel-db:3306/hotel_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8&connectTimeout=30000
       SPRING_DATASOURCE_USERNAME:     ${DB_USER:-hoteluser}
       SPRING_DATASOURCE_PASSWORD:     ${DB_PASSWORD:-hotelpass123}
       JWT_SECRET:                     ${JWT_SECRET:-dev-jwt-secret-at-least-256-bits-long-change-me}
@@ -72,7 +70,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 90s
+      start_period: 120s
 
   # ── React Frontend (Nginx) ─────────────────────────────────────
   hotel-frontend:
@@ -91,10 +89,11 @@ services:
     networks:
       - hotel-net
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/health || exit 1"]
       interval: 30s
       timeout: 5s
-      retries: 3
+      retries: 5
+      start_period: 30s
 
   # ── Adminer (DB UI — dev only) ─────────────────────────────────
   adminer:

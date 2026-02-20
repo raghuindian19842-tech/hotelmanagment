@@ -1,6 +1,7 @@
 package com.hotel.service;
 
-import com.hotel.dto.AuthDTOs.*;
+import com.hotel.controller.AuthResponse;
+import com.hotel.dto.*;
 import com.hotel.model.User;
 import com.hotel.repository.UserRepository;
 import com.hotel.security.JwtUtil;

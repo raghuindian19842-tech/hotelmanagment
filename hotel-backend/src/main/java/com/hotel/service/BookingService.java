@@ -1,7 +1,6 @@
 package com.hotel.service;
 
-import com.hotel.dto.BookingDTOs.*;
-import com.hotel.dto.InvoiceDTOs.*;
+import com.hotel.dto.*;
 import com.hotel.model.*;
 import com.hotel.repository.*;
 import lombok.RequiredArgsConstructor;
