@@ -13,7 +13,7 @@ import java.util.List;
 //  AUTH DTOs
 // ════════════════════════════════════════════════════════════
 
-public class AuthDTOs {
+class AuthDTOs {
 
     @Data
     public static class LoginRequest {
@@ -63,7 +63,7 @@ public class AuthDTOs {
 //  ROOM DTOs
 // ════════════════════════════════════════════════════════════
 
-public class RoomDTOs {
+class RoomDTOs {
 
     @Data
     public static class RoomRequest {
@@ -126,7 +126,7 @@ public class RoomDTOs {
 //  BOOKING DTOs
 // ════════════════════════════════════════════════════════════
 
-public class BookingDTOs {
+class BookingDTOs {
 
     @Data
     public static class BookingRequest {
@@ -169,7 +169,7 @@ public class BookingDTOs {
 //  INVOICE DTOs
 // ════════════════════════════════════════════════════════════
 
-public class InvoiceDTOs {
+class InvoiceDTOs {
 
     @Data @Builder
     public static class InvoiceResponse {
@@ -212,7 +212,7 @@ public class InvoiceDTOs {
 //  API RESPONSE WRAPPER
 // ════════════════════════════════════════════════════════════
 
-public class ApiResponse<T> {
+class ApiResponse<T> {
     private String status;
     private T data;
     private String message;
@@ -247,7 +247,7 @@ public class ApiResponse<T> {
 //  DASHBOARD DTO
 // ════════════════════════════════════════════════════════════
 
-public class DashboardDTO {
+class DashboardDTO {
     public long totalRooms;
     public long occupiedRooms;
     public long availableRooms;
